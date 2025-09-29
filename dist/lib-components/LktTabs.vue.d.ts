@@ -15,7 +15,6 @@ declare const __VLS_component: import("vue").DefineComponent<TabsConfig, {}, {},
     useSession: boolean;
     cacheLifetime: number;
     tabs: Array<TabConfig>;
-    titles: import("lkt-vue-kernel").LktObject;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
 declare const _default: __VLS_WithSlots<typeof __VLS_component, __VLS_Slots>;
 export default _default;
