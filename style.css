@@ -2,14 +2,6 @@
     max-width: 100%;
 }
 
-.lkt-tabs--list {
-    gap: var(--lkt-tab--list--gap);
-    border-bottom: var(--lkt-tab--list--border-width) var(--lkt-tab--list--border-style) var(--lkt-tab--list--border-color);
-    padding: var(--lkt-tab--list--padding);
-    display: var(--lkt-tab--list--display);
-    overflow-x: auto;
-}
-
 .lkt-tab--content {
     padding: var(--lkt-tab--content--padding);
 }

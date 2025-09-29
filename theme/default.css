@@ -1,12 +1,4 @@
 .lkt-tabs {
-    /** Element: List */
-    --lkt-tab--list--display: flex;
-    --lkt-tab--list--padding: 7px 15px;
-    --lkt-tab--list--gap: 15px;
-    --lkt-tab--list--border-width: 1px;
-    --lkt-tab--list--border-style: solid;
-    --lkt-tab--list--border-color: #ddd;
-
     /** Element: Content */
     --lkt-tab--content--padding: 0;
 }
