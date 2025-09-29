@@ -1,23 +1,26 @@
-import { defineComponent as T, createElementBlock as f, openBlock as l, renderSlot as w, Fragment as k, renderList as E, createBlock as O, resolveDynamicComponent as $, mergeProps as h, mergeDefaults as L, ref as x, watch as g, computed as v, onMounted as A, resolveComponent as V, unref as D, normalizeClass as P, createVNode as K, createElementVNode as R, createCommentVNode as I, withCtx as N } from "vue";
-import { secondsToMilliseconds as F } from "lkt-date-tools";
-import { trim as y, generateRandomString as M } from "lkt-string-tools";
-import { MenuEntryType as S, ButtonType as U, MenuType as G, getDefaultValues as j, Tabs as q } from "lkt-vue-kernel";
-const z = {
-  class: "lkt-tab--content",
-  role: "tabpanel"
-}, H = /* @__PURE__ */ T({
+import { defineComponent as T, createElementBlock as f, openBlock as l, unref as w, renderSlot as E, Fragment as S, renderList as O, createBlock as C, resolveDynamicComponent as x, mergeProps as h, mergeDefaults as A, ref as V, watch as b, computed as v, onMounted as D, resolveComponent as P, normalizeClass as K, createVNode as R, createElementVNode as I, createCommentVNode as N, withCtx as F } from "vue";
+import { generateRandomString as B, trim as _ } from "lkt-string-tools";
+import { secondsToMilliseconds as M } from "lkt-date-tools";
+import { MenuEntryType as k, ButtonType as U, MenuType as G, getDefaultValues as j, Tabs as q } from "lkt-vue-kernel";
+const z = ["id"], H = /* @__PURE__ */ T({
   __name: "LktTab",
   props: {
     tab: {},
-    isActive: { type: Boolean }
+    isActive: { type: Boolean },
+    identifier: {}
   },
   setup(e) {
-    return (o, s) => (l(), f("section", z, [
-      (l(!0), f(k, null, E(e.tab.content, (r) => (l(), O($(r.tag), h({
-        class: r.class
-      }, { ref_for: !0 }, r.props), null, 16, ["class"]))), 256)),
-      w(o.$slots, "default")
-    ]));
+    const o = B(8);
+    return (s, i) => (l(), f("section", {
+      class: "lkt-tab--content",
+      role: "tabpanel",
+      id: `lkt-tabs-${w(o)}-${e.tab.key}`
+    }, [
+      (l(!0), f(S, null, O(e.tab.content, (a) => (l(), C(x(a.tag), h({
+        class: a.class
+      }, { ref_for: !0 }, a.props), null, 16, ["class"]))), 256)),
+      E(s.$slots, "default")
+    ], 8, z));
   }
 });
 class J {
@@ -34,24 +37,24 @@ c.SUPPORTS_LOCAL_STORAGE = !1;
 c.SUPPORTS_SESSION_STORAGE = !1;
 c.COOKIE_FALLBACK = new J();
 const Y = (e, o, s) => {
-  const r = /* @__PURE__ */ new Date(), i = r.getTime() + F(s);
-  r.setTime(i);
-  const a = `expires=${r.toUTCString()}`;
-  document.cookie = `${e}=${o}, ${a}`;
+  const i = /* @__PURE__ */ new Date(), a = i.getTime() + M(s);
+  i.setTime(a);
+  const r = `expires=${i.toUTCString()}`;
+  document.cookie = `${e}=${o}, ${r}`;
 }, Q = (e) => {
-  const o = `${e}=`, s = document.cookie.split(","), r = document.cookie.split("expires="), i = y(r[1]);
-  let a = new Date(i);
-  if (i && (a = new Date(i)) && a < /* @__PURE__ */ new Date()) {
-    C(e);
+  const o = `${e}=`, s = document.cookie.split(","), i = document.cookie.split("expires="), a = _(i[1]);
+  let r = new Date(a);
+  if (a && (r = new Date(a)) && r < /* @__PURE__ */ new Date()) {
+    $(e);
     return;
   }
   for (let u = 0; u < s.length; u++) {
-    const d = y(s[u]);
+    const d = _(s[u]);
     if (d.indexOf(o) == 0)
       return d.substring(o.length, d.length);
   }
   return "";
-}, C = (e) => {
+}, $ = (e) => {
   Y(e, "", -1);
 }, W = (e) => {
   if (!c.SUPPORTS_SESSION_STORAGE) {
@@ -63,8 +66,8 @@ const Y = (e, o, s) => {
   if (!o)
     return;
   const s = typeof o.expires == "string" && o.expires.length > 0;
-  let r;
-  if (s && (r = new Date(o.expires)) && r < /* @__PURE__ */ new Date()) {
+  let i;
+  if (s && (i = new Date(o.expires)) && i < /* @__PURE__ */ new Date()) {
     X(e);
     return;
   }
@@ -73,12 +76,12 @@ const Y = (e, o, s) => {
   if (!c.SUPPORTS_SESSION_STORAGE) {
     if (!c.COOKIE_FALLBACK.enabled())
       throw new Error("Browser doesn't support sessionStorage and cookies fallback is disabled");
-    return C(e);
+    return $(e);
   }
   return sessionStorage.removeItem(e);
-}, Z = (e) => `lkt-tabs.${window.location.host}${window.location.pathname}.${e}`, ee = (e) => W(Z(e)), te = ["id"], se = { class: "lkt-tabs--content" }, oe = /* @__PURE__ */ T({
+}, Z = (e) => `lkt-tabs.${window.location.host}${window.location.pathname}.${e}`, ee = (e) => W(Z(e)), te = { class: "lkt-tabs--content" }, se = /* @__PURE__ */ T({
   __name: "LktTabs",
-  props: /* @__PURE__ */ L({
+  props: /* @__PURE__ */ A({
     modelValue: {},
     id: {},
     class: {},
@@ -92,16 +95,16 @@ const Y = (e, o, s) => {
     "update:modelValue"
   ],
   setup(e, { emit: o }) {
-    const s = e, r = o, i = M(8), a = x("");
+    const s = e, i = o, a = B(8), r = V("");
     if (s.useSession) {
       s.id || console.warn("[LKT Tabs] You're trying to use session provided tabs without the required id. Please, add id attr");
       let n = ee(s.id);
-      n && (a.value = n);
+      n && (r.value = n);
     }
-    g(() => s.modelValue, (n, p) => {
-      typeof n == "string" && (a.value = n);
-    }), g(a, (n, p) => {
-      r("update:modelValue");
+    b(() => s.modelValue, (n, p) => {
+      typeof n == "string" && (r.value = n);
+    }), b(r, (n, p) => {
+      i("update:modelValue");
     });
     const u = v(() => {
       let n = [];
@@ -111,12 +114,12 @@ const Y = (e, o, s) => {
       let n = [];
       return (p = s.navStartButtons) == null || p.forEach((t) => {
         n.push({
-          type: S.Button,
+          type: k.Button,
           button: t
         });
       }), s.tabs.map((t) => ({
         key: t.key,
-        type: S.Button,
+        type: k.Button,
         button: {
           ...t.button,
           type: U.Tab,
@@ -125,19 +128,19 @@ const Y = (e, o, s) => {
             to: t.hash ? `#${t.hash}` : void 0
           },
           aria: {
-            controls: `lkt-tabs-${i}`,
-            selected: a.value === t.key
+            controls: `lkt-tabs-${a}-${t.key}`,
+            selected: r.value === t.key
           },
           events: {
-            click: (B) => {
-              var _, b;
-              typeof ((_ = t.button.events) == null ? void 0 : _.click) == "function" && ((b = t.button.events) == null || b.click(B)), a.value = t.key;
+            click: (L) => {
+              var g, y;
+              typeof ((g = t.button.events) == null ? void 0 : g.click) == "function" && ((y = t.button.events) == null || y.click(L)), r.value = t.key;
             }
           }
         }
       })).forEach((t) => n.push(t)), (m = s.navEndButtons) == null || m.forEach((t) => {
         n.push({
-          type: S.Button,
+          type: k.Button,
           button: t
         });
       }), {
@@ -146,40 +149,39 @@ const Y = (e, o, s) => {
         modelValue: n
       };
     });
-    return A(() => {
-      !a.value && s.tabs.length > 0 && (a.value = s.tabs[0].key);
+    return D(() => {
+      !r.value && s.tabs.length > 0 && (r.value = s.tabs[0].key);
     }), (n, p) => {
-      const m = V("lkt-menu");
+      const m = P("lkt-menu");
       return l(), f("div", {
-        class: P(["lkt-tabs", u.value]),
-        role: "tabpanel",
-        id: `lkt-tabs-${D(i)}`
+        class: K(["lkt-tabs", u.value])
       }, [
-        K(m, h(d.value, { class: "lkt-tabs--list" }), null, 16),
-        R("div", se, [
-          (l(!0), f(k, null, E(e.tabs, (t) => (l(), f(k, null, [
-            a.value === t.key ? (l(), O(H, h({
+        R(m, h(d.value, { class: "lkt-tabs--list" }), null, 16),
+        I("div", te, [
+          (l(!0), f(S, null, O(e.tabs, (t) => (l(), f(S, null, [
+            r.value === t.key ? (l(), C(H, h({
               key: 0,
               ref_for: !0
             }, {
               tab: t,
-              isActive: a.value === t.key
+              isActive: r.value === t.key,
+              identifier: w(a)
             }), {
-              default: N(() => [
-                w(n.$slots, "tab-" + t.key)
+              default: F(() => [
+                E(n.$slots, "tab-" + t.key)
               ]),
               _: 2
-            }, 1040)) : I("", !0)
+            }, 1040)) : N("", !0)
           ], 64))), 256))
         ])
-      ], 10, te);
+      ], 2);
     };
   }
-}), le = {
+}), ie = {
   install: (e, o) => {
-    e.component("lkt-tabs", oe);
+    e.component("lkt-tabs", se);
   }
 };
 export {
-  le as default
+  ie as default
 };

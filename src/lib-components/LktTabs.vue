@@ -75,7 +75,7 @@ const computedMenuConfig = computed(() => {
                     to: tab.hash ? `#${tab.hash}` : undefined
                 },
                 aria: {
-                    controls: `lkt-tabs-${identifier}`,
+                    controls: `lkt-tabs-${identifier}-${tab.key}`,
                     selected: Value.value === tab.key,
                 },
                 events: {
@@ -115,7 +115,7 @@ onMounted(() => {
 
 
 <template>
-    <div class="lkt-tabs" v-bind:class="classes" role="tabpanel" :id="`lkt-tabs-${identifier}`">
+    <div class="lkt-tabs" v-bind:class="classes">
         <lkt-menu v-bind="computedMenuConfig" class="lkt-tabs--list"/>
         <div class="lkt-tabs--content">
             <template v-for="tab in tabs">
@@ -123,7 +123,8 @@ onMounted(() => {
                     v-if="Value === tab.key"
                     v-bind="{
                         tab,
-                        isActive: Value === tab.key
+                        isActive: Value === tab.key,
+                        identifier
                     }"
                 >
                     <slot v-bind:name="'tab-' + tab.key"/>

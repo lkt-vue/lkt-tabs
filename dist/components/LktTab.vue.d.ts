@@ -2,6 +2,7 @@ import { TabConfig } from "lkt-vue-kernel";
 type __VLS_Props = {
     tab: TabConfig;
     isActive: boolean;
+    identifier: string;
 };
 declare var __VLS_5: {};
 type __VLS_Slots = {} & {
