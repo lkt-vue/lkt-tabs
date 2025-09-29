@@ -46,12 +46,6 @@ const classes = computed(() => {
     return r.join(' ');
 });
 
-const contentStyles = computed(() => {
-    let r = [];
-    if (!!props.contentPad) r.push(`padding: ${props.contentPad}`);
-    return r.join(';');
-});
-
 const tabsSlots = computed(() => {
     let r: string[] = [];
     for (let k in slots) if (k.indexOf('tab-') !== -1) r.push(k);
@@ -135,7 +129,7 @@ for (let k in tabsSlots.value) {
                 <slot v-bind:name="'li-' + key"/>
             </li>
         </ul>
-        <div class="lkt-tabs__content" v-bind:style="contentStyles">
+        <div class="lkt-tabs__content">
             <lkt-tab
                 v-for="key in tabsSlots"
                 v-bind:ref="key"
