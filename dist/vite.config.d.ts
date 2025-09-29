@@ -1,5 +1,5 @@
 declare namespace _default {
-    let plugins: import("vite").Plugin<import("@vitejs/plugin-vue").Api>[];
+    let plugins: import("vite").Plugin<vue.Api>[];
     namespace resolve {
         let alias: {
             '@': string;
@@ -19,9 +19,9 @@ declare namespace _default {
             namespace output {
                 let globals: {
                     vue: string;
-                    "lkt-tools": string;
-                    "lkt-events": string;
+                    "lkt-string-tools": string;
                     "lkt-session": string;
+                    "lkt-vue-kernel": string;
                 };
                 let sourcemapExcludeSources: boolean;
             }
@@ -35,4 +35,5 @@ declare namespace _default {
     }
 }
 export default _default;
+import vue from '@vitejs/plugin-vue';
 declare const outDir: string;

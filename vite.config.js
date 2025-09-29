@@ -20,13 +20,13 @@ export default {
         outDir,
         minify: true,
         rollupOptions: {
-            external: ['vue', 'lkt-tools', 'lkt-events', 'lkt-session'],
+            external: ['vue', 'lkt-string-tools', 'lkt-session', 'lkt-vue-kernel'],
             output: {
                 globals: {
                     vue: 'Vue',
-                    "lkt-tools": 'LktTools',
-                    "lkt-events": 'LktEvents',
-                    "lkt-session": 'LktSession'
+                    "lkt-string-tools": 'LktStringTools',
+                    "lkt-session": 'LktSession',
+                    "lkt-vue-kernel": 'LktVueKernel'
                 },
                 sourcemapExcludeSources: true
             }

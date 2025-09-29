@@ -1,47 +1,24 @@
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
-import {generateRandomString, isString} from "lkt-string-tools";
+import {TabConfig} from "lkt-vue-kernel";
 
-const props = defineProps({
-    id: {type: String, default: ''},
-    name: {type: String, required: true},
-    hash: {type: String, default: ''},
-    activeHash: {type: String, default: ''},
-    isDisabled: {type: Boolean, default: false},
-});
-
-const emit = defineEmits(['is-active']);
-
-const isActive = ref(false),
-    uniqueId = ref(generateRandomString(8));
-
-
-const computedId = computed(() => {
-    if (props.id) return props.id;
-    if (isString(props.name) && props.name.length > 0) {
-        return props.name.toLowerCase().replace(/ /g, '-');
-    }
-    return uniqueId.value;
-})
-
-const checkIsActive = () => {
-    isActive.value = props.activeHash === props.hash;
-    emit('is-active', isActive.value);
-}
-
-watch(() => props.activeHash, checkIsActive);
-
-checkIsActive();
+const props = withDefaults(defineProps<{
+    tab: TabConfig
+    isActive: boolean
+}>(), {})
 
 </script>
 
 <template>
     <section
-        data-lkt="tab-content"
-        v-if="isActive"
-        v-bind:id="computedId"
+        class="lkt-tab--content"
         role="tabpanel"
     >
+        <component
+            v-for="element in tab.content"
+            :is="element.tag"
+            :class="element.class"
+            v-bind="element.props"
+        />
         <slot/>
     </section>
 </template>

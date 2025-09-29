@@ -1,12 +1,21 @@
 <script lang="ts" setup>
 import LktTab from "../components/LktTab.vue";
-import {computed, getCurrentInstance, nextTick, ref, useSlots, watch} from 'vue';
-import {loadSelectedTabFromSession, setSelectedTabFromSession} from "../functions/functions";
-import {getDefaultValues, LktObject, Tabs, TabsConfig} from "lkt-vue-kernel";
-
-const {ctx: _this}: any = getCurrentInstance();
-
-const slots = useSlots();
+import {computed, onMounted, ref, watch} from 'vue';
+import {loadSelectedTabFromSession} from "../functions/functions";
+import {
+    ButtonType,
+    ClickEventArgs,
+    getDefaultValues,
+    MenuConfig,
+    MenuEntryConfig,
+    MenuEntryType,
+    MenuType,
+    TabConfig,
+    Tabs,
+    TabsConfig,
+    ValidTabKey
+} from "lkt-vue-kernel";
+import {generateRandomString} from "lkt-string-tools";
 
 const props = withDefaults(defineProps<TabsConfig>(), getDefaultValues(Tabs));
 
@@ -14,7 +23,9 @@ const emit = defineEmits([
     'update:modelValue'
 ])
 
-const Value = ref('');
+const identifier = generateRandomString(8);
+
+const Value = ref(<ValidTabKey>'');
 
 if (props.useSession) {
     if (!props.id) {
@@ -33,114 +44,91 @@ watch(() => props.modelValue, (newVal, oldVal) => {
 
 watch(Value, (newVal, oldVal) => {
     emit('update:modelValue');
-    nextTick(() => {
-        _this.$forceUpdate()
-    });
-    if (props.useSession) {
-        setSelectedTabFromSession(_this.id, newVal, props.cacheLifetime);
-    }
 })
 
 const classes = computed(() => {
     let r: Array<string> = [];
+    if (props.class) r.push(props.class);
     return r.join(' ');
 });
 
-const tabsSlots = computed(() => {
-    let r: string[] = [];
-    for (let k in slots) if (k.indexOf('tab-') !== -1) r.push(k);
-    return r;
-});
+const computedMenuConfig = computed(() => {
 
-const titlesSlots = computed(() => {
-    let r: string[] = [];
-    for (let k in slots) if (k.indexOf('title-') !== -1) r.push(k);
-    return r;
-});
+    let modelValue: Array<MenuEntryConfig> = [];
 
-const liSlots = computed(() => {
-    let r: string[] = [];
-    for (let k in slots) if (k.indexOf('li-') !== -1) r.push(k);
-    return r;
-});
+    props.navStartButtons?.forEach(button => {
+        modelValue.push({
+            type: MenuEntryType.Button,
+            button,
+        })
+    });
 
-const tabsHref = computed(() => {
-    let r: LktObject = {};
-    for (let k in _this.$refs) {
-        r[k] = _this.$refs[k].hash;
+    props.tabs.map((tab: TabConfig) => {
+        return <MenuEntryConfig>{
+            key: tab.key,
+            type: MenuEntryType.Button,
+            button: {
+                ...tab.button,
+                type: ButtonType.Tab,
+                text: tab.button.text ?? tab.key,
+                anchor: {
+                    to: tab.hash ? `#${tab.hash}` : undefined
+                },
+                aria: {
+                    controls: `lkt-tabs-${identifier}`,
+                    selected: Value.value === tab.key,
+                },
+                events: {
+                    click: (args: ClickEventArgs) => {
+                        if (typeof tab.button.events?.click === 'function') {
+                            tab.button.events?.click(args);
+                        }
+
+                        Value.value = tab.key
+                    }
+                }
+            }
+        }
+    }).forEach(entry => modelValue.push(entry));
+
+    props.navEndButtons?.forEach(button => {
+        modelValue.push({
+            type: MenuEntryType.Button,
+            button,
+        })
+    });
+
+
+    return <MenuConfig>{
+        menuKey: `tabs-menu-${props.id}`,
+        type: MenuType.TabList,
+        modelValue,
     }
+})
 
-    return r;
-});
-
-const displayButtons = computed(() => {
-    return Object.keys(tabsSlots.value).length > 1;
-});
-
-const getTabHref = (key: string|number = '') => {
-    if (tabsHref.value.length > 0 && tabsHref.value[key]) {
-        return '#' + tabsHref.value[key];
+onMounted(() => {
+    if (!Value.value && props.tabs.length > 0) {
+        Value.value = props.tabs[0].key;
     }
-    return '#';
-}
-
-const getTabTitle = (key: string|number = '') => {
-    if (props.titles && props.titles[key]) return props.titles[key];
-    return key;
-}
-
-const refresh = () => {
-    _this.$forceUpdate();
-}
-
-for (let k in tabsSlots.value) {
-    if (Value.value === '') Value.value = k;
-}
+})
 </script>
 
 
 <template>
-    <div class="lkt-tabs" v-bind:class="classes">
-        <ul class="lkt-tabs__list" v-show="displayButtons">
-            <li
-                v-for="key in tabsSlots"
-                v-bind:key="key"
-                class="lkt-tab"
-                v-bind:class="{'is-active': key === Value}"
-                role="presentation"
-            >
-                <template v-if="titlesSlots.includes(key)">
-                    <a v-bind:href="getTabHref(key)"
-                       v-on:click.prevent="Value = key"
-                       role="tab"
-                    >
-                        <slot v-bind:name="'title-' + key"/>
-                    </a>
-                </template>
-                <template v-else>
-                    <a v-html="getTabTitle(key)"
-                       v-on:click.prevent="Value = key"
-                       v-bind:href="getTabHref(key)"
-                       role="tab"
-                    ></a>
-                </template>
-            </li>
-            <li v-for="(_, key) in liSlots" data-lkt="tab">
-                <slot v-bind:name="'li-' + key"/>
-            </li>
-        </ul>
-        <div class="lkt-tabs__content">
-            <lkt-tab
-                v-for="key in tabsSlots"
-                v-bind:ref="key"
-                v-bind:hash="key"
-                v-bind:id="key"
-                v-bind:name="getTabTitle(key)"
-                v-bind:active-hash="Value"
-                v-on:is-active="refresh"
-            >
-                <slot v-bind:name="'tab-' + key"/>
-            </lkt-tab>
+    <div class="lkt-tabs" v-bind:class="classes" role="tabpanel" :id="`lkt-tabs-${identifier}`">
+        <lkt-menu v-bind="computedMenuConfig" class="lkt-tabs--list"/>
+        <div class="lkt-tabs--content">
+            <template v-for="tab in tabs">
+                <lkt-tab
+                    v-if="Value === tab.key"
+                    v-bind="{
+                        tab,
+                        isActive: Value === tab.key
+                    }"
+                >
+                    <slot v-bind:name="'tab-' + tab.key"/>
+                </lkt-tab>
+            </template>
         </div>
     </div>
 </template>
