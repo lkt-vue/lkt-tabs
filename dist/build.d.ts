@@ -1,4 +1,4 @@
-export { ie as default };
-declare namespace ie {
-    function install(e: any, o: any): void;
+export { ue as default };
+declare namespace ue {
+    function install(e: any, t: any): void;
 }

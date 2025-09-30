@@ -64,6 +64,7 @@ const computedMenuConfig = computed(() => {
     });
 
     props.tabs.map((tab: TabConfig) => {
+        const selected = Value.value === tab.key;
         return <MenuEntryConfig>{
             key: tab.key,
             type: MenuEntryType.Button,
@@ -71,12 +72,13 @@ const computedMenuConfig = computed(() => {
                 ...tab.button,
                 type: ButtonType.Tab,
                 text: tab.button.text ?? tab.key,
+                class: selected ? 'is-active-tab' : '',
                 anchor: {
                     to: tab.hash ? `#${tab.hash}` : undefined
                 },
                 aria: {
                     controls: `lkt-tabs-${identifier}-${tab.key}`,
-                    selected: Value.value === tab.key,
+                    selected,
                 },
                 events: {
                     click: (args: ClickEventArgs) => {
@@ -117,10 +119,10 @@ onMounted(() => {
 <template>
     <div class="lkt-tabs" v-bind:class="classes">
         <lkt-menu v-bind="computedMenuConfig" class="lkt-tabs--list"/>
-        <div class="lkt-tabs--content">
+        <div class="lkt-tabs--content" :class="contentClass">
             <template v-for="tab in tabs">
                 <lkt-tab
-                    v-if="Value === tab.key"
+                    v-show="Value === tab.key"
                     v-bind="{
                         tab,
                         isActive: Value === tab.key,

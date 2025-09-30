@@ -4,4 +4,6 @@
 
 .lkt-tab--content {
     padding: var(--lkt-tab--content--padding);
+    width: 100%;
+    height: 100%;
 }
