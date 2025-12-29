@@ -43,7 +43,7 @@ watch(() => props.modelValue, (newVal, oldVal) => {
 })
 
 watch(Value, (newVal, oldVal) => {
-    emit('update:modelValue');
+    emit('update:modelValue', newVal);
 })
 
 const classes = computed(() => {
@@ -86,7 +86,7 @@ const computedMenuConfig = computed(() => {
                             tab.button.events?.click(args);
                         }
 
-                        Value.value = tab.key
+                        Value.value = tab.key;
                     }
                 }
             }
