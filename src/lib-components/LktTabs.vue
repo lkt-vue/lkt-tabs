@@ -63,35 +63,37 @@ const computedMenuConfig = computed(() => {
         })
     });
 
-    props.tabs.map((tab: TabConfig) => {
-        const selected = Value.value === tab.key;
-        return <MenuEntryConfig>{
-            key: tab.key,
-            type: MenuEntryType.Button,
-            button: {
-                ...tab.button,
-                type: ButtonType.Tab,
-                text: tab.button.text ?? tab.key,
-                class: selected ? 'is-active-tab' : '',
-                anchor: {
-                    to: tab.hash ? `#${tab.hash}` : undefined
-                },
-                aria: {
-                    controls: `lkt-tabs-${identifier}-${tab.key}`,
-                    selected,
-                },
-                events: {
-                    click: (args: ClickEventArgs) => {
-                        if (typeof tab.button.events?.click === 'function') {
-                            tab.button.events?.click(args);
-                        }
+    if (props.tabs.length > 1){
+        props.tabs.map((tab: TabConfig) => {
+            const selected = Value.value === tab.key;
+            return <MenuEntryConfig>{
+                key: tab.key,
+                type: MenuEntryType.Button,
+                button: {
+                    ...tab.button,
+                    type: ButtonType.Tab,
+                    text: tab.button.text ?? tab.key,
+                    class: selected ? 'is-active-tab' : '',
+                    anchor: {
+                        to: tab.hash ? `#${tab.hash}` : undefined
+                    },
+                    aria: {
+                        controls: `lkt-tabs-${identifier}-${tab.key}`,
+                        selected,
+                    },
+                    events: {
+                        click: (args: ClickEventArgs) => {
+                            if (typeof tab.button.events?.click === 'function') {
+                                tab.button.events?.click(args);
+                            }
 
-                        Value.value = tab.key;
+                            Value.value = tab.key;
+                        }
                     }
                 }
             }
-        }
-    }).forEach(entry => modelValue.push(entry));
+        }).forEach(entry => modelValue.push(entry));
+    }
 
     props.navEndButtons?.forEach(button => {
         modelValue.push({
@@ -118,7 +120,7 @@ onMounted(() => {
 
 <template>
     <div class="lkt-tabs" v-bind:class="classes">
-        <lkt-menu v-bind="computedMenuConfig" class="lkt-tabs--list"/>
+        <lkt-menu v-if="computedMenuConfig?.modelValue?.length > 0" v-bind="computedMenuConfig" class="lkt-tabs--list"/>
         <div class="lkt-tabs--content" :class="contentClass">
             <template v-for="tab in tabs">
                 <lkt-tab
