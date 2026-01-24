@@ -107,6 +107,7 @@ const computedMenuConfig = computed(() => {
         menuKey: `tabs-menu-${props.id}`,
         type: MenuType.TabList,
         modelValue,
+        renderOutside: false,
     }
 })
 

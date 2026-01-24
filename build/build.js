@@ -158,7 +158,8 @@ const X = (e, t, s) => {
       }), {
         menuKey: `tabs-menu-${s.id}`,
         type: j.TabList,
-        modelValue: n
+        modelValue: n,
+        renderOutside: !1
       };
     });
     return I(() => {
